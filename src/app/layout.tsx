@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   description: 'Gere orçamentos de serviços de forma rápida, precisa e profissional.',
   manifest: '/manifest.json',
   icons: {
+    icon: '/ico_v2.jpg',
     apple: '/ico_v2.jpg',
   },
 };
