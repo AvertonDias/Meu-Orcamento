@@ -1,0 +1,6 @@
+{
+  "name": "Meu Orçamento",
+  "description": "Aplicativo offline-first e PWA para geração e gerenciamento de orçamentos de serviços integrado com Firebase e Dexie.js.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
