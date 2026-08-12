@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/dexie';
 import { LgpdModal } from '@/components/lgpd-modal';
+import { NotificationModal } from '@/components/notification-modal';
 import { saveEmpresaData } from '@/services/empresaService';
 import { EmpresaData } from '@/lib/types';
 
@@ -252,6 +253,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
         isOpen={showLgpdModal} 
         onAccept={handleLgpdAccept} 
       />
+      <NotificationModal />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   getFirestore, 
   type Firestore
 } from "firebase/firestore";
+import { getMessaging, isSupported } from "firebase/messaging";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDiKZq6bOkazeGAbh-bpjePrOeT5EhPX_0",
@@ -12,7 +13,7 @@ const firebaseConfig = {
   projectId: "gutters-budget-pro",
   storageBucket: "gutters-budget-pro.firebasestorage.app",
   messagingSenderId: "766057124102",
-  appId: "1:766057124102:web:a8b2ed8d064964e4980e87"
+  appId: "1:766057124102:web:a9237decae5382d2980e87"
 };
 
 const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -20,4 +21,17 @@ const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseCon
 const auth: Auth = getAuth(app);
 const db: Firestore = getFirestore(app);
 
-export { app, auth, db };
+let messaging: any = null;
+
+if (typeof window !== 'undefined') {
+  isSupported().then((supported) => {
+    if (supported) {
+      messaging = getMessaging(app);
+    }
+  }).catch((err) => {
+    console.error('Firebase Messaging não suportado:', err);
+  });
+}
+
+export { app, auth, db, messaging };
+
