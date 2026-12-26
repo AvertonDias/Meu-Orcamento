@@ -29,7 +29,7 @@ if "com.google.gms.google-services" not in a:
     a=a+"\napply plugin: "+chr(39)+"com.google.gms.google-services"+chr(39)+"\n"; ap.write_text(a)
 print("gradle ok")
 
-# v1.0.2: sem rgfaIncludeGoogle=true o @capacitor-firebase/authentication v5
+# v1.0.2: sem rgfaIncludeGoogle=true o @capacitor-firebase/authentication (v5/v8)
 # declara play-services-auth como compileOnly e o APK crasha na abertura
 # (NoClassDefFoundError GoogleSignIn ao registrar o provider google.com).
 vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
@@ -55,3 +55,14 @@ for p in ["android/build.gradle", "android/app/build.gradle"]:
     t=pathlib.Path(p).read_text(); print(p, [l.strip() for l in t.splitlines() if "google-services" in l])
     assert "google-services" in t, p+" sem google-services"
 assert pathlib.Path("android/app/google-services.json").exists()
+
+# v1.0.3: Capacitor 8 igual ao Controle de Donativos (min 24, compile/target 36).
+# O template Cap5 gerava target 33, incompativel com Android novo no aparelho.
+vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
+v=re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", v)
+v=re.sub(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 36", v)
+v=re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", v)
+vp.write_text(v)
+for esperado in ["minSdkVersion = 24", "compileSdkVersion = 36", "targetSdkVersion = 36", "rgfaIncludeGoogle = true"]:
+    assert esperado in vp.read_text(), esperado + " ausente em variables.gradle"
+print("variables.gradle final:"); print(vp.read_text())
