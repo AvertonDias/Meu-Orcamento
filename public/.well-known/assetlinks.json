@@ -1,1 +1,1 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.meuorcamento.app","sha256_cert_fingerprints":["00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00:00"]}}]
+[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.meuorcamento.app","sha256_cert_fingerprints":["B3:59:8E:88:6D:90:5C:FA:09:4D:97:3C:B9:68:25:AF:41:6C:0B:04:65:84:0E:35:57:63:7D:44:A0:73:3F:66"]}}]
