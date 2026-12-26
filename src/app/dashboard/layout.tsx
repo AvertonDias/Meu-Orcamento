@@ -90,7 +90,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     });
 
     return () => {
-      handler.remove();
+      handler.then((h) => h.remove());
     };
   }, [isDirty, setIsDirty, requestPermission]);
 
