@@ -15,7 +15,7 @@ env:
   PACKAGE_ID: com.meuorcamento.app
   APK_PREFIX: meu-orcamento
   # Preencher com o SHA-1 impresso na 1ª execução para travar a assinatura.
-  EXPECTED_SHA1: ""
+  EXPECTED_SHA1: "6B:0D:E0:E9:B3:96:D7:E0:28:BE:FD:34:26:4B:92:45:EA:DD:A1:58"
 
 jobs:
   build:
