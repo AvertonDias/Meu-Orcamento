@@ -159,7 +159,7 @@ export function BudgetEditDialog({
   
   const [isEditingClient, setIsEditingClient] = useState(false);
 
-  const [valorPagoStr, setValorPagoStr] = useState('');
+  const [valorPagoStr, setValorPagoStr] = useState(''); const [isValidadeOpen, setIsValidadeOpen] = useState(false);
 
 
   /* ===========================
@@ -624,7 +624,7 @@ export function BudgetEditDialog({
             <div className="grid sm:grid-cols-2 gap-4 pt-4">
                 <div className="space-y-2">
                     <Label htmlFor="validade-data">Data de Validade</Label>
-                    <Popover>
+                    <Popover open={isValidadeOpen} onOpenChange={setIsValidadeOpen}>
                         <PopoverTrigger asChild>
                             <Button
                                 id="validade-data"
@@ -646,7 +646,7 @@ export function BudgetEditDialog({
                             <Calendar
                                 mode="single"
                                 selected={addDays(parseISO(editingBudget.dataCriacao), Number(editingBudget.validadeDias))}
-                                onSelect={(date) => {
+                                onSelect={(date) => { setIsValidadeOpen(false);
                                     if (date && editingBudget) {
                                         const dataCriacao = parseISO(editingBudget.dataCriacao);
                                         const dataCriacaoStartOfDay = new Date(dataCriacao.getFullYear(), dataCriacao.getMonth(), dataCriacao.getDate());
