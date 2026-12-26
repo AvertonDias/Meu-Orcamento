@@ -28,3 +28,30 @@ ap=pathlib.Path("android/app/build.gradle"); a=ap.read_text()
 if "com.google.gms.google-services" not in a:
     a=a+"\napply plugin: "+chr(39)+"com.google.gms.google-services"+chr(39)+"\n"; ap.write_text(a)
 print("gradle ok")
+
+# v1.0.2: sem rgfaIncludeGoogle=true o @capacitor-firebase/authentication v5
+# declara play-services-auth como compileOnly e o APK crasha na abertura
+# (NoClassDefFoundError GoogleSignIn ao registrar o provider google.com).
+vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
+if "rgfaIncludeGoogle" not in v:
+    v=v.rstrip()
+    assert v.endswith("}"), "variables.gradle inesperado: "+v
+    v=v[:v.rfind("}")]+"    rgfaIncludeGoogle = true\n}\n"
+    vp.write_text(v)
+assert "rgfaIncludeGoogle = true" in vp.read_text()
+print("variables.gradle ok:"); print(vp.read_text())
+# Manifest: exatamente um meta-data do canal, dentro de <application>
+import re
+m=mp.read_text()
+meta='<meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="meu_orcamento" />'
+m=re.sub(r'\s*<meta-data[^>]*default_notification_channel_id[^>]*/>', '', m)
+i=m.find(">", m.find("<application"))+1
+assert i>0, "<application> nao encontrado no manifest"
+m=m[:i]+"\n        "+meta+m[i:]
+mp.write_text(m)
+assert m.count("default_notification_channel_id")==1
+print("AndroidManifest.xml gerado:"); print(m)
+for p in ["android/build.gradle", "android/app/build.gradle"]:
+    t=pathlib.Path(p).read_text(); print(p, [l.strip() for l in t.splitlines() if "google-services" in l])
+    assert "google-services" in t, p+" sem google-services"
+assert pathlib.Path("android/app/google-services.json").exists()
