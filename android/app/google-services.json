@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "766057124102",
+    "firebase_url": "https://gutters-budget-pro-default-rtdb.firebaseio.com",
+    "project_id": "gutters-budget-pro",
+    "storage_bucket": "gutters-budget-pro.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:766057124102:android:e5c9a3d618b80346980e87",
+        "android_client_info": {
+          "package_name": "com.meuorcamento.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiKZq6bOkazeGAbh-bpjePrOeT5EhPX_0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
