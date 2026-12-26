@@ -103,8 +103,8 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
       // 📇 Contatos (Android)
       let contactsStatus = await Contacts.checkPermissions();
-      if (contactsStatus.contacts !== 'granted') {
-         const rationale = contactsStatus.contacts === 'denied'
+      if (contactsStatus.contacts !== 'granted' && !localStorage.getItem('contacts-import-choice')) {
+         localStorage.setItem('contacts-import-choice','asked'); const rationale = contactsStatus.contacts === 'denied'
           ? 'Para importar clientes da agenda, o aplicativo precisa de acesso aos seus contatos. Ative a permissão nas configurações.'
           : 'Para adicionar clientes rapidamente, o aplicativo pode acessar sua agenda de contatos. Deseja permitir?';
         
