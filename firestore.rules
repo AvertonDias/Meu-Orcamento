@@ -14,10 +14,12 @@ service cloud.firestore {
       allow read: if
         request.auth != null &&
         resource.data.userId == request.auth.uid;
-      // Update não pode transferir o documento para outro usuário.
+      // Update não pode transferir o documento para outro usuário:
+      // o userId depois do update tem que ser o mesmo de antes.
       allow update: if
         request.auth != null &&
         resource.data.userId == request.auth.uid &&
+        request.resource.data.userId == resource.data.userId &&
         request.resource.data.userId == request.auth.uid;
       allow delete: if
         request.auth != null &&
