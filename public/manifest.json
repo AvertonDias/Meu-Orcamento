@@ -3,21 +3,15 @@
   "short_name": "Meu Orçamento",
   "description": "Gere orçamentos de serviços de forma rápida, precisa e profissional.",
   "icons": [
-    {
-      "src": "/ico_v2.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg",
-      "purpose": "any"
-    },
-    {
-      "src": "/ico_v2.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
+    { "src": "/ico_v2.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/ico_v2.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
   ],
   "start_url": "/dashboard/orcamento",
   "display": "standalone",
   "background_color": "#FFFFFF",
-  "theme_color": "#64B5F6"
+  "theme_color": "#64B5F6",
+  "related_applications": [
+    { "platform": "play", "id": "com.meuorcamento.app" }
+  ],
+  "prefer_related_applications": false
 }

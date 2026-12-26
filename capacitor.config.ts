@@ -1,4 +1,3 @@
-
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
@@ -6,23 +5,15 @@ const config: CapacitorConfig = {
   appName: 'Meu Orçamento',
   webDir: 'out',
   server: {
-    androidScheme: 'https'
+    url: 'https://meuorcamento.vercel.app',
+    cleartext: false,
+    androidScheme: 'https',
   },
   plugins: {
     Contacts: {
-      useLegacyIntent: false
+      useLegacyIntent: false,
     },
-    Filesystem: {
-      android: {
-        permissions: [
-            {
-                alias: 'publicStorage',
-                name: 'android.permission.WRITE_EXTERNAL_STORAGE'
-            }
-        ]
-      }
-    }
-  }
+  },
 };
 
 export default config;

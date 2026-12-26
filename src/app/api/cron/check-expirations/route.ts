@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
   // Protege o endpoint para ser chamado apenas pelo Cloud Scheduler
   const schedulerToken = request.headers.get('Authorization')?.split('Bearer ')[1];
   // Esta verificação pode ser mais robusta, por exemplo, validando um ID token
-  if (process.env.NODE_ENV === 'production' && schedulerToken !== process.env.CRON_SECRET) {
+  if (!process.env.CRON_SECRET || schedulerToken !== process.env.CRON_SECRET) {
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   }
 

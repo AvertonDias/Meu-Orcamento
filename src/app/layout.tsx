@@ -1,10 +1,8 @@
-
-import '@/lib/firebase'; // Garante a inicialização do Firebase no início
+import '@/lib/firebase';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { ExternalLink, MessageCircle } from 'lucide-react';
-
 import { Toaster } from '@/components/ui/toaster';
 import { UnifiedThemeProvider } from '@/contexts/unified-theme-provider';
 import PwaRegistry from './pwa-registry';
@@ -12,20 +10,18 @@ import { PermissionDialogProvider } from '@/hooks/use-permission-dialog';
 import FirebaseAuthHandler from '@/components/firebase-auth-handler';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DirtyStateProvider } from '@/contexts/dirty-state-context';
+import { ApkUpdateBanner } from '@/components/apk-update-banner';
+import { APP_VERSION } from '@/lib/app-version';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-});
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
   title: 'Meu orçamento',
   description: 'Gere orçamentos de serviços de forma rápida, precisa e profissional.',
   manifest: '/manifest.json',
-  icons: {
-    icon: '/ico_v2.jpg',
-    apple: '/ico_v2.jpg',
-  },
+  icons: { icon: '/ico_v2.jpg', apple: '/ico_v2.jpg' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Meu orçamento' },
+  other: { 'mobile-web-app-capable': 'yes' },
 };
 
 export const viewport: Viewport = {
@@ -38,51 +34,46 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const currentYear = new Date().getFullYear();
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-BR" className="h-full" suppressHydrationWarning>
       <head>
-        {/* Compatibilidade PWA / iOS */}
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="Meu orçamento" />
-        <meta name="display" content="standalone" />
+        <meta name="application-name" content="Meu orçamento" />
+        <meta name="format-detection" content="telephone=no" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="icon" href="/ico_v2.jpg" />
+        <link rel="apple-touch-icon" href="/ico_v2.jpg" />
       </head>
-
-      <body className={`${inter.variable} font-body antialiased`}>
+      <body className={`${inter.variable} font-body antialiased min-h-screen flex flex-col`}>
         <UnifiedThemeProvider>
-          <TooltipProvider>
-            <DirtyStateProvider>
+          <DirtyStateProvider>
+            <TooltipProvider>
               <PermissionDialogProvider>
-                <div className="flex flex-col min-h-screen">
-                  <main className="flex-1 flex flex-col">
-                    <FirebaseAuthHandler />
-                    <PwaRegistry />
-                    {children}
-                  </main>
-                  <footer className="py-4 px-6 text-center text-sm text-muted-foreground border-t bg-background">
-                    <div className="flex justify-center items-center gap-4 flex-wrap">
-                      <a href="https://aplicativos-ton.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary transition-colors">
-                        <ExternalLink className="h-4 w-4" />
-                        Conheça meus aplicativos
-                      </a>
-                      <span className="text-muted-foreground/50 hidden sm:inline">|</span>
-                      <a href="https://wa.me/5535991210466?text=Olá!%20Preciso%20de%20ajuda%20com%20o%20aplicativo%20Meu%20Orçamento." target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary transition-colors">
-                        <MessageCircle className="h-4 w-4 text-green-500" />
-                        Suporte
-                      </a>
-                    </div>
-                  </footer>
-                </div>
+                <PwaRegistry />
+                <FirebaseAuthHandler />
+                <main className="flex-grow">{children}</main>
+                <footer className="w-full py-2 px-4 text-center text-xs text-muted-foreground bg-background/80 backdrop-blur-sm border-t">
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-x-4 gap-y-1">
+                    <span>© {currentYear} Ton Apps - Todos os direitos reservados.</span>
+                    <span>Versão {APP_VERSION}</span>
+                    <a href="https://aplicativos-ton.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary transition-colors">
+                      Conheça outros aplicativos <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <a href="https://wa.me/5535997797376?text=Ol%C3%A1!%20Preciso%20de%20suporte%20com%20o%20aplicativo%20Meu%20Or%C3%A7amento." target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 hover:text-primary transition-colors">
+                      <MessageCircle className="h-3 w-3" /> Suporte
+                    </a>
+                  </div>
+                </footer>
+                <ApkUpdateBanner />
                 <Toaster />
               </PermissionDialogProvider>
-            </DirtyStateProvider>
-          </TooltipProvider>
+            </TooltipProvider>
+          </DirtyStateProvider>
         </UnifiedThemeProvider>
       </body>
     </html>
