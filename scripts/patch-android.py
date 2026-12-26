@@ -66,3 +66,21 @@ vp.write_text(v)
 for esperado in ["minSdkVersion = 24", "compileSdkVersion = 36", "targetSdkVersion = 36", "rgfaIncludeGoogle = true"]:
     assert esperado in vp.read_text(), esperado + " ausente em variables.gradle"
 print("variables.gradle final:"); print(vp.read_text())
+
+# v1.0.4: READ_CONTACTS nativo (importar clientes da agenda)
+mp=root/"AndroidManifest.xml"; m=mp.read_text()
+if "READ_CONTACTS" not in m:
+    m=m.replace("<application", "<uses-permission android:name=\"android.permission.READ_CONTACTS\" />\n    <application", 1)
+    mp.write_text(m)
+print("contacts permission ok")
+# v1.0.4: status bar sem sobrepor conteudo (targetSdk 34, igual S-28)
+import re
+vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
+v=re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 34", v)
+vp.write_text(v); print("targetSdk 34 ok")
+for sp in root.glob("res/values*/styles.xml"):
+    s=sp.read_text()
+    if "statusBarColor" not in s:
+        s=s.replace("</style>", "<item name=\"android:statusBarColor\">#64B5F6</item><item name=\"android:navigationBarColor\">#64B5F6</item><item name=\"android:windowLightStatusBar\">true</item></style>", 1)
+        sp.write_text(s)
+print("status bar ok")
