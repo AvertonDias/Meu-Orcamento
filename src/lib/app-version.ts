@@ -1,3 +1,3 @@
 export const APP_VERSION = "1.0.0";
 export const APK_DOWNLOAD_URL =
-  "https://github.com/AvertonDias/Meu-Orcamento/releases/latest/download/meu-orcamento.apk";
+  "https://github.com/AvertonDias/Meu-Orcamento/releases/latest/download/meu-orcamento-v1.0.0.apk";
