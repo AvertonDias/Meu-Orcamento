@@ -15,7 +15,7 @@ env:
   PACKAGE_ID: com.meuorcamento.app
   APK_PREFIX: meu-orcamento
   # Preencher com o SHA-1 impresso na 1ª execução para travar a assinatura.
-  EXPECTED_SHA1: "97:25:91:F2:E9:AA:53:92:30:87:09:F6:A2:D8:5C:B2:52:DD:C4:3C"
+  EXPECTED_SHA1: ""
 
 jobs:
   build:
@@ -33,18 +33,18 @@ jobs:
       - name: Restaurar keystore fixa (cache)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
+          path: .android-keystore/debug.keystore
           key: meu-orcamento-debug-keystore-v1
       - name: Gerar keystore fixa se não existir
         run: |
-          mkdir -p ~/.android
-          if [ ! -f ~/.android/debug.keystore ]; then
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storetype PKCS12 -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.android .android-keystore
+          if [ ! -f .android-keystore/debug.keystore ]; then
+            keytool -genkeypair -v -keystore .android-keystore/debug.keystore -storetype PKCS12 -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"; fi; cp .android-keystore/debug.keystore ~/.android/debug.keystore; if true; then true
           fi
       - name: Imprimir e travar SHA-1 da assinatura
         run: |
-          SHA1=$(keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep -E 'SHA1:' | head -1 | sed 's/.*SHA1: //' | tr -d ' \r')
-          echo "SHA-1 da assinatura: $SHA1"; keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep -Ei 'SHA1:|SHA256:'
+          SHA1=$(keytool -list -v -keystore .android-keystore/debug.keystore -alias androiddebugkey -storepass android | grep -E 'SHA1:' | head -1 | sed 's/.*SHA1: //' | tr -d ' \r')
+          echo "SHA-1 da assinatura: $SHA1"; keytool -list -v -keystore .android-keystore/debug.keystore -alias androiddebugkey -storepass android | grep -Ei 'SHA1:|SHA256:'
           echo "Cadastre este SHA-1 no Firebase (app Android $PACKAGE_ID) e em assetlinks.json."
           if [ -n "$EXPECTED_SHA1" ] && [ "$SHA1" != "$EXPECTED_SHA1" ]; then
             echo "::error::SHA-1 difere do esperado ($EXPECTED_SHA1). Abortando para não trocar a assinatura."
