@@ -24,12 +24,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - name: Restaurar keystore fixa (cache)
         uses: actions/cache@v4
         with:
@@ -96,7 +96,7 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
           "$BT/aapt" dump badging "$APK" | tee /tmp/badging.txt | head -5
-          grep -q "versionName='$VERSION'" /tmp/badging.txt
+          grep -q "versionName='$VERSION'" /tmp/badging.txt && grep -q "targetSdkVersion:'36'" /tmp/badging.txt && echo "targetSdk 36 OK" && grep -q "sdkVersion:'24'" /tmp/badging.txt && echo "minSdk 24 OK" && grep -E "package:|sdkVersion|targetSdkVersion" /tmp/badging.txt
           "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > /tmp/manifest.txt
           grep -E "MainActivity|FirebaseInitProvider|FirebaseMessagingService|POST_NOTIFICATIONS|default_notification_channel_id" /tmp/manifest.txt
           "$BT/aapt" dump resources "$APK" | grep -E "google_app_id|gcm_defaultSenderId|default_web_client_id"
