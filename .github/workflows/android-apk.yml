@@ -87,6 +87,26 @@ jobs:
           name: meu-orcamento-apk
           path: meu-orcamento-v*.apk
       - name: Publicar na release (tags v*)
+        if: false # publicacao real apos Validar APK, no fim do workflow
+        uses: softprops/action-gh-release@v2
+        with:
+          files: meu-orcamento-v*.apk
+      - name: Validar APK (aapt/apksigner/Firebase)
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "build-tools: $BT"
+          "$BT/aapt" dump badging "$APK" | tee /tmp/badging.txt | head -5
+          grep -q "versionName='$VERSION'" /tmp/badging.txt
+          "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > /tmp/manifest.txt
+          grep -E "MainActivity|FirebaseInitProvider|FirebaseMessagingService|POST_NOTIFICATIONS|default_notification_channel_id" /tmp/manifest.txt
+          "$BT/aapt" dump resources "$APK" | grep -E "google_app_id|gcm_defaultSenderId|default_web_client_id"
+          grep rgfaIncludeGoogle android/variables.gradle
+          for d in $(unzip -Z1 "$APK" 'classes*.dex'); do unzip -p "$APK" "$d"; done > /tmp/classes.dex
+          grep -a -q "com/google/android/gms/auth/api/signin/GoogleSignIn" /tmp/classes.dex && echo "GoogleSignIn presente no dex (play-services-auth em runtime)"
+          grep -a -q "com/google/firebase/messaging/FirebaseMessagingService" /tmp/classes.dex && echo "FirebaseMessaging presente no dex"
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
+          ls -lh "$APK"
+      - name: Publicar na release apos validacao (tags v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
