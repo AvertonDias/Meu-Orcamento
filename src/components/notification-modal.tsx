@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { BellRing, CheckCircle2, Clock, ShieldCheck, Sparkles, AlertTriangle } from 'lucide-react';
+import { registerNativePush, setupNativePushListeners } from '@/lib/native-push';
 import { requestForToken } from '@/lib/fcm';
 import { useToast } from '@/hooks/use-toast';
 import { Capacitor } from '@capacitor/core';
@@ -31,9 +32,7 @@ export function NotificationModal() {
       if (Capacitor.isNativePlatform()) {
         try {
           const perm = await LocalNotifications.checkPermissions();
-          if (perm.display !== 'granted') {
-            setIsOpen(true);
-          }
+          if (perm.display !== 'granted') { setIsOpen(true); } else { await setupNativePushListeners(); await registerNativePush(); }
         } catch (e) {
           console.error('Erro ao verificar permissão de notificação Capacitor:', e);
         }
@@ -52,6 +51,7 @@ export function NotificationModal() {
     try {
       if (Capacitor.isNativePlatform()) {
         const res = await LocalNotifications.requestPermissions();
+        if (res.display === 'granted') await registerNativePush();
         if (res.display === 'granted') {
           toast({
             title: 'Notificações Ativadas! 🔔',

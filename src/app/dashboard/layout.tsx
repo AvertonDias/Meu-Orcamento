@@ -100,30 +100,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   const requestAppPermissions = async () => {
     /* ---------- NATIVE (APK) ---------- */
     if (Capacitor.isNativePlatform()) {
-      // 🔔 Notificações (Android)
-      let notifStatus = await LocalNotifications.checkPermissions();
-      if (notifStatus.display !== 'granted') {
-        const rationale = notifStatus.display === 'denied' 
-          ? 'Para receber alertas importantes sobre orçamentos, você precisa ativar as notificações nas configurações do aplicativo.'
-          : 'Deseja receber notificações sobre orçamentos, como lembretes de vencimento e alertas de estoque?';
-        
-        const granted = await requestPermission({
-          title: 'Receber Alertas Importantes?',
-          description: rationale,
-        });
-
-        if (granted) {
-          if (notifStatus.display === 'denied') {
-            if ('openAppSettings' in CapacitorApp && typeof CapacitorApp.openAppSettings === 'function') {
-              await CapacitorApp.openAppSettings();
-            } else {
-              toast({ title: 'Ação necessária', description: 'Por favor, abra as configurações do aplicativo e ative as notificações manualmente.', duration: 5000 });
-            }
-          } else {
-            await LocalNotifications.requestPermissions();
-          }
-        }
-      }
 
       // 📇 Contatos (Android)
       let contactsStatus = await Contacts.checkPermissions();
@@ -151,19 +127,6 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
       }
 
     } 
-    /* ---------- WEB / PWA ---------- */
-    else {
-      if ('Notification' in window && Notification.permission === 'default') {
-         const granted = await requestPermission({
-            title: 'Receber Alertas Importantes?',
-            description: 'Deseja receber notificações sobre orçamentos, como lembretes de vencimento e alertas de estoque?',
-         });
-
-         if (granted) {
-            await Notification.requestPermission();
-         }
-      }
-    }
   };
 
 

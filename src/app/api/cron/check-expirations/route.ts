@@ -90,7 +90,7 @@ export async function GET(request: NextRequest) {
           if (fcmToken) {
             const message = {
               token: fcmToken,
-              notification: {
+              android: { priority: 'high' as const, notification: { channelId: 'orcamentos', sound: 'default' } }, notification: {
                 title: 'Orçamento prestes a vencer!',
                 body: `O orçamento Nº ${orcamento.numeroOrcamento} para ${orcamento.cliente.nome} (${formatCurrency(orcamento.totalVenda)}) está próximo de expirar.`
               },

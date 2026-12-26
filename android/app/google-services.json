@@ -13,7 +13,28 @@
           "package_name": "com.meuorcamento.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "766057124102-ie3rd4qtb2fqock9rg56bccpt88b2jd7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meuorcamento.app",
+            "certificate_hash": "6b0de0e9b396d7e028befd34264b9245eadda158"
+          }
+        },
+        {
+          "client_id": "766057124102-05hr9ntvc9ao1laccre5of96l3k6cpd9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meuorcamento.app",
+            "certificate_hash": "972591f2e9aa5392308709f6a2d85cb252ddc43c"
+          }
+        },
+        {
+          "client_id": "766057124102-mia8agn8ami6mtn27ubkfherqvu68b92.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDiKZq6bOkazeGAbh-bpjePrOeT5EhPX_0"

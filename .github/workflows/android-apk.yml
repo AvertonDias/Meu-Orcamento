@@ -72,6 +72,11 @@ jobs:
           sed -i "s/versionName \".*\"/versionName \"$VERSION\"/" android/app/build.gradle
           grep -E 'applicationId|versionCode|versionName' android/app/build.gradle
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Icone real + push FCM (permissao, canal, google-services)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          python3 scripts/patch-android.py
+
       - name: Build APK (debug, assinatura fixa)
         working-directory: android
         run: ./gradlew assembleDebug
