@@ -35,8 +35,11 @@ export interface SelectedContactDetails {
 interface ContactImportModalsProps {
   isContactSelectionModalOpen: boolean;
   setIsContactSelectionModalOpen: (isOpen: boolean) => void;
-  contactDetails: SelectedContactDetails | null;
+  selectedContactDetails: SelectedContactDetails | null;
   onConfirmContactSelection: (data: Partial<ClienteData>) => void;
+  isDuplicateAlertOpen: boolean;
+  setIsDuplicateAlertOpen: (isOpen: boolean) => void;
+  duplicateMessage: string;
   isApiNotSupportedAlertOpen: boolean;
   setIsApiNotSupportedAlertOpen: (isOpen: boolean) => void;
 }
@@ -55,8 +58,11 @@ function formatAddress(address: string): string {
 export function ContactImportModals({
   isContactSelectionModalOpen,
   setIsContactSelectionModalOpen,
-  contactDetails,
+  selectedContactDetails,
   onConfirmContactSelection,
+  isDuplicateAlertOpen,
+  setIsDuplicateAlertOpen,
+  duplicateMessage,
   isApiNotSupportedAlertOpen,
   setIsApiNotSupportedAlertOpen,
 }: ContactImportModalsProps) {
@@ -65,16 +71,16 @@ export function ContactImportModals({
   const [selectedAddress, setSelectedAddress] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    if (contactDetails) {
-      setSelectedTel(contactDetails.tel[0]);
-      setSelectedEmail(contactDetails.email[0]);
-      setSelectedAddress(contactDetails.address[0]);
+    if (selectedContactDetails) {
+      setSelectedTel(selectedContactDetails.tel[0]);
+      setSelectedEmail(selectedContactDetails.email[0]);
+      setSelectedAddress(selectedContactDetails.address[0]);
     }
-  }, [contactDetails]);
+  }, [selectedContactDetails]);
 
   const handleConfirm = () => {
     const data: Partial<ClienteData> = {};
-    if (contactDetails?.name?.length) data.nome = contactDetails.name[0];
+    if (selectedContactDetails?.name?.length) data.nome = selectedContactDetails.name[0];
     if (selectedTel) data.telefones = [{ nome: 'Principal', numero: formatPhoneNumber(selectedTel) }];
     if (selectedEmail) data.email = selectedEmail;
     if (selectedAddress) data.endereco = formatAddress(selectedAddress);
@@ -111,10 +117,10 @@ export function ContactImportModals({
             <DialogDescription>Escolha quais dados deseja importar.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            {contactDetails?.name?.[0] ? <p className="font-medium">{contactDetails.name[0]}</p> : null}
-            {renderOptions('Telefone', contactDetails?.tel ?? [], selectedTel, setSelectedTel, formatPhoneNumber)}
-            {renderOptions('E-mail', contactDetails?.email ?? [], selectedEmail, setSelectedEmail)}
-            {renderOptions('Endereço', contactDetails?.address ?? [], selectedAddress, setSelectedAddress, formatAddress)}
+            {selectedContactDetails?.name?.[0] ? <p className="font-medium">{selectedContactDetails.name[0]}</p> : null}
+            {renderOptions('Telefone', selectedContactDetails?.tel ?? [], selectedTel, setSelectedTel, formatPhoneNumber)}
+            {renderOptions('E-mail', selectedContactDetails?.email ?? [], selectedEmail, setSelectedEmail)}
+            {renderOptions('Endereço', selectedContactDetails?.address ?? [], selectedAddress, setSelectedAddress, formatAddress)}
           </div>
           <DialogFooter>
             <DialogClose asChild>
@@ -124,6 +130,18 @@ export function ContactImportModals({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={isDuplicateAlertOpen} onOpenChange={setIsDuplicateAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cliente já cadastrado</AlertDialogTitle>
+            <AlertDialogDescription>{duplicateMessage}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction>OK</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={isApiNotSupportedAlertOpen} onOpenChange={setIsApiNotSupportedAlertOpen}>
         <AlertDialogContent>
@@ -142,11 +160,6 @@ export function ContactImportModals({
   );
 }
 
-export interface AgendaContact {
-  nome: string;
-  telefone: string;
-}
-
 export function AgendaContactsModal({
   open,
   setOpen,
@@ -155,12 +168,14 @@ export function AgendaContactsModal({
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
-  contacts: AgendaContact[];
-  onSelect: (c: AgendaContact) => void;
+  contacts: any[];
+  onSelect: (c: any) => void;
 }) {
   const [busca, setBusca] = useState('');
+  const nomeDe = (c: any) => c?.name?.display || c?.nome || c?.name || '';
+  const telDe = (c: any) => c?.phones?.[0]?.number || c?.telefone || '';
   const filtrados = contacts.filter((c) =>
-    `${c.nome} ${c.telefone}`.toLowerCase().includes(busca.toLowerCase()),
+    `${nomeDe(c)} ${telDe(c)}`.toLowerCase().includes(busca.toLowerCase()),
   );
 
   return (
@@ -180,13 +195,13 @@ export function AgendaContactsModal({
           <div className="space-y-1">
             {filtrados.map((c, i) => (
               <button
-                key={`${c.telefone}-${i}`}
+                key={`${telDe(c)}-${i}`}
                 type="button"
                 className="flex w-full flex-col rounded-lg border px-3 py-2 text-left active:bg-muted"
                 onClick={() => onSelect(c)}
               >
-                <span className="font-medium">{c.nome}</span>
-                <span className="text-sm text-muted-foreground">{c.telefone}</span>
+                <span className="font-medium">{nomeDe(c)}</span>
+                <span className="text-sm text-muted-foreground">{telDe(c)}</span>
               </button>
             ))}
             {filtrados.length === 0 ? (
