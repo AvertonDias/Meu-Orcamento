@@ -70,9 +70,9 @@ print("variables.gradle final:"); print(vp.read_text())
 # v1.0.4: READ_CONTACTS nativo (importar clientes da agenda)
 mp=root/"AndroidManifest.xml"; m=mp.read_text()
 if "READ_CONTACTS" not in m:
-    m=m.replace("<application", "<uses-permission android:name=\"android.permission.READ_CONTACTS\" />\n    <application", 1)
+    m=m.replace("<application", "<uses-permission android:name=\"android.permission.READ_CONTACTS\" />"+chr(10)+"    <uses-permission android:name=\"android.permission.WRITE_CONTACTS\" />\n    <application", 1)
     mp.write_text(m)
-print("contacts permission ok")
+assert "WRITE_CONTACTS" in mp.read_text(), "WRITE_CONTACTS ausente no manifest"; print("contacts permission ok")
 # v1.0.4: status bar sem sobrepor conteudo (targetSdk 34, igual S-28)
 import re
 vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
