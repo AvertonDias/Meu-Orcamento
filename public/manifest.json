@@ -13,7 +13,7 @@
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#64B5F6",
-  "lang": "pt-BR",
+  "lang": "pt-BR", "prefer_related_applications": false, "related_applications": [{"platform": "play", "id": "com.meuorcamento.app"}],
   "icons": [
     {
       "src": "/icon-192.png",
