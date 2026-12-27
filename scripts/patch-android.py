@@ -84,3 +84,37 @@ for sp in root.glob("res/values*/styles.xml"):
         s=s.replace("</style>", "<item name=\"android:statusBarColor\">#64B5F6</item><item name=\"android:navigationBarColor\">#64B5F6</item><item name=\"android:windowLightStatusBar\">true</item></style>", 1)
         sp.write_text(s)
 print("status bar ok")
+
+# v1.0.5 (erro 10 login Google): a variavel do plugin e rgcfaIncludeGoogle
+# (com 'c', igual ao S-28); 'rgfaIncludeGoogle' era ignorada pelo Gradle.
+vp=pathlib.Path("android/variables.gradle"); v=vp.read_text()
+v=v.replace("rgfaIncludeGoogle","rgcfaIncludeGoogle")
+if "rgcfaIncludeGoogle" not in v:
+    v=v.rstrip()+"\n    rgcfaIncludeGoogle = true\n"
+vp.write_text(v); print("rgcfaIncludeGoogle ok")
+# v1.0.5: signingConfig EXPLICITO igual ao S-28. Sem ele o Gradle ignorava a
+# keystore fixa PKCS12 copiada p/ ~/.android e assinava o APK com outra chave
+# (signer 91:F0:... != SHA-1 6B:0D:... registrado no Firebase) -> erro 10.
+import re as _re
+ap=pathlib.Path("android/app/build.gradle"); a=ap.read_text()
+if "meuOrcamentoDebug" not in a:
+    _signing=(
+        "    signingConfigs {\n"
+        "        meuOrcamentoDebug {\n"
+        "            storeFile file(\"../../.android-keystore/debug.keystore\")\n"
+        "            storeType \"PKCS12\"\n"
+        "            storePassword \"android\"\n"
+        "            keyAlias \"androiddebugkey\"\n"
+        "            keyPassword \"android\"\n"
+        "        }\n"
+        "    }\n"
+    )
+    a=a.replace("    buildTypes {",_signing+"    buildTypes {",1)
+    if _re.search(r"buildTypes\s*\{\s*debug\s*\{",a):
+        a=_re.sub(r"(buildTypes\s*\{\s*debug\s*\{)",r"\1\n            signingConfig signingConfigs.meuOrcamentoDebug",a,count=1)
+    else:
+        a=a.replace("    buildTypes {","    buildTypes {\n        debug {\n            signingConfig signingConfigs.meuOrcamentoDebug\n        }",1)
+    if "signingConfig signingConfigs.meuOrcamentoDebug" not in a:
+        sys.exit("ERRO: nao consegui aplicar signingConfig fixo")
+    ap.write_text(a)
+print("signingConfig fixo ok")
