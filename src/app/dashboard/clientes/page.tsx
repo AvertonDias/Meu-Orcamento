@@ -41,7 +41,7 @@ import type { BudgetCounts } from './_components/client-list';
 import { DeleteClientDialog } from './_components/delete-client-dialog';
 import { EditClientDialog } from './_components/edit-client-dialog';
 import {
-  ContactImportModals,
+  AgendaContactsModal, ContactImportModals,
   type SelectedContactDetails,
 } from './_components/contact-import-modals';
 import { findDuplicateClient, getCleanedCliente } from '@/lib/utils';
@@ -148,7 +148,7 @@ export default function ClientesPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const [isApiNotSupportedAlertOpen, setIsApiNotSupportedAlertOpen] =
-    useState(false);
+    useState(false); const [agendaContacts, setAgendaContacts] = useState<any[]>([]); const [isAgendaContactsOpen, setIsAgendaContactsOpen] = useState(false);
 
   const [deleteErrorAlert, setDeleteErrorAlert] = useState({
     isOpen: false,
@@ -352,51 +352,26 @@ export default function ClientesPage() {
   }, [clientes, toast]);
 
 
-  const handleImportContacts = useCallback(async () => {
-    if (Capacitor.isNativePlatform()) {
-      try {
-        const permission = await Contacts.requestPermissions();
-        if (permission.contacts !== 'granted') {
-          toast({ title: 'Permissão negada', description: 'Acesso aos contatos é necessário.', variant: 'destructive' });
-          return;
-        }
-  
-        const result = await Contacts.pickContact({
-          projection: { name: true, phones: true, emails: true, postalAddresses: true },
-        });
-  
-        processSelectedContact(result.contact);
-      } catch (e) {
-          if (e instanceof Error && e.message.includes('cancelled')) {
-          } else {
-              console.error("Erro ao usar API de Contatos do Capacitor:", e);
-              setIsApiNotSupportedAlertOpen(true);
-          }
-      }
-      return;
+    const handleImportContacts = async () => {
+    const cap: any = (window as any).Capacitor;
+    const pluginNativo = Capacitor.isNativePlatform() || cap?.isPluginAvailable?.("Contacts") || !!cap?.Plugins?.Contacts;
+    if (!pluginNativo) { setIsApiNotSupportedAlertOpen(true); return; }
+    try {
+      const { Contacts } = await import("@capacitor-community/contacts");
+      let permissao = await Contacts.checkPermissions();
+      if (permissao.contacts !== "granted") permissao = await Contacts.requestPermissions();
+      if (permissao.contacts !== "granted") { toast({ variant: "destructive", title: "Permissao negada", description: "Autorize o acesso aos contatos nas configuracoes do Android para importar da agenda." }); return; }
+      const { contacts } = await Contacts.getContacts({ projection: { name: true, phones: true, emails: true, postalAddresses: true } });
+      const lista = (contacts || []).filter((c: any) => c.name?.display).sort((a: any, b: any) => a.name.display.localeCompare(b.name.display));
+      if (!lista.length) { toast({ title: "Nenhum contato", description: "Nenhum contato com nome foi encontrado na agenda." }); return; }
+      setAgendaContacts(lista); setIsAgendaContactsOpen(true);
+    } catch (error: any) {
+      console.error("Erro ao importar contato:", error);
+      toast({ variant: "destructive", title: "Erro ao acessar a agenda", description: error?.message || "Nao foi possivel listar os contatos. Atualize o aplicativo e tente novamente." });
     }
+  };
 
-    if ('contacts' in navigator && 'select' in (navigator as any).contacts) {
-      try {
-        const contacts = await (navigator as any).contacts.select(['name', 'email', 'tel'], { multiple: false });
-        if (contacts.length > 0) {
-          processSelectedContact(contacts[0]);
-        }
-      } catch (e) {
-        if (e instanceof Error && e.message.includes('cancelled')) {
-        } else {
-          console.error("Erro ao usar a API Web de Contatos (PWA):", e);
-          setIsApiNotSupportedAlertOpen(true);
-        }
-      }
-      return;
-    }
-    
-    setIsApiNotSupportedAlertOpen(true);
-
-  }, [toast, processSelectedContact]);
-  
-  const handleConfirmContactSelection = useCallback((selectedData: Partial<ClienteData>) => {
+const handleConfirmContactSelection = useCallback((selectedData: Partial<ClienteData>) => {
     const dataToSet: ClientFormValues = {
       nome: selectedData.nome || '',
       telefonePrincipal: selectedData.telefones?.[0]?.numero || '',
@@ -498,7 +473,7 @@ export default function ClientesPage() {
         setDeleteErrorAlert={setDeleteErrorAlert}
       />
 
-      <ContactImportModals
+      <AgendaContactsModal open={isAgendaContactsOpen} setOpen={setIsAgendaContactsOpen} contacts={agendaContacts} onSelect={processSelectedContact} /> <ContactImportModals
         isContactSelectionModalOpen={
           isContactSelectionModalOpen
         }

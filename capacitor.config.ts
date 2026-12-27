@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Meu Orçamento',
   webDir: 'out',
   server: {
-    url: 'https://meuorcamento.vercel.app',
+    allowNavigation: ["meuorcamento.vercel.app"], url: 'https://meuorcamento.vercel.app',
     cleartext: false,
     androidScheme: 'https',
   },

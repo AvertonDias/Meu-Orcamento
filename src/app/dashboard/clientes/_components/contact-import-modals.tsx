@@ -1,3 +1,5 @@
+import { Input } from "@/components/ui/input";
+import { ScrollArea } from "@/components/ui/scroll-area";
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -243,5 +245,28 @@ export function ContactImportModals({
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { open: boolean; setOpen: (v: boolean) => void; contacts: any[]; onSelect: (c: any) => void }) {
+  const [busca, setBusca] = useState("");
+  const filtrados = contacts.filter((c) => ((c.name?.display || "") + " " + (c.phones?.[0]?.number || "")).toLowerCase().includes(busca.toLowerCase()));
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-h-[85vh]">
+        <DialogHeader><DialogTitle>Contatos da agenda</DialogTitle><DialogDescription>Selecione um contato para importar como cliente. {contacts.length} contato(s) encontrado(s).</DialogDescription></DialogHeader>
+        <Input placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
+        <ScrollArea className="max-h-[55vh] pr-3"><div className="space-y-2">
+          {filtrados.map((c, i) => (
+            <button key={c.contactId || i} type="button" className="w-full rounded-md border p-3 text-left hover:bg-accent" onClick={() => { setOpen(false); onSelect(c); }}>
+              <span className="block font-medium">{c.name?.display || "Sem nome"}</span>
+              <span className="block text-sm text-muted-foreground">{c.phones?.[0]?.number || c.emails?.[0]?.address || "Sem telefone"}</span>
+            </button>
+          ))}
+          {filtrados.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>}
+        </div></ScrollArea>
+        <DialogFooter><DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose></DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
