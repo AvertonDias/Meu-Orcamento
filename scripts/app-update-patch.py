@@ -73,3 +73,46 @@ xml_dir = root / 'android/app/src/main/res/xml'
 xml_dir.mkdir(parents=True, exist_ok=True)
 (xml_dir / 'file_paths.xml').write_text('<?xml version="1.0" encoding="utf-8"?>\n<paths><cache-path name="cache" path="." /><files-path name="files" path="." /></paths>\n')
 print('AppUpdate plugin ok:', pkg)
+
+# MainActivity gerada pelo Capacitor pode nao ter onCreate: nesse caso o replace acima nao registra nada.
+src = main.read_text()
+if 'registerPlugin(AppUpdatePlugin' not in src:
+    if main.suffix == '.kt':
+        if 'import android.os.Bundle' not in src:
+            src = src.replace('import com.getcapacitor.BridgeActivity', 'import android.os.Bundle\nimport com.getcapacitor.BridgeActivity', 1)
+        metodo = '\n    override fun onCreate(savedInstanceState: Bundle?) {\n        registerPlugin(AppUpdatePlugin::class.java)\n        super.onCreate(savedInstanceState)\n    }\n'
+        src = src.rstrip()
+        assert src.endswith('}')
+        src = src[:-1] + metodo + '}\n'
+    else:
+        if 'import android.os.Bundle;' not in src:
+            src = src.replace('import com.getcapacitor.BridgeActivity;', 'import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;', 1)
+        metodo = '\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(AppUpdatePlugin.class);\n        super.onCreate(savedInstanceState);\n    }\n'
+        src = src.rstrip()
+        assert src.endswith('}')
+        src = src[:-1] + metodo + '}\n'
+    main.write_text(src)
+if 'registerPlugin(AppUpdatePlugin' not in main.read_text():
+    sys.exit('ERRO: AppUpdate nao foi registrado na MainActivity')
+print('AppUpdate registrado na MainActivity:', main)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
