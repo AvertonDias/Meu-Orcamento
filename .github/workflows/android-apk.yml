@@ -98,7 +98,7 @@ jobs:
           "$BT/aapt" dump badging "$APK" | tee /tmp/badging.txt | head -5
           grep -q "versionName='$VERSION'" /tmp/badging.txt && grep -q "targetSdkVersion:'34'" /tmp/badging.txt && echo "targetSdk 36 OK" && grep -q "sdkVersion:'24'" /tmp/badging.txt && echo "minSdk 24 OK" && grep -E "package:|sdkVersion|targetSdkVersion" /tmp/badging.txt
           "$BT/aapt" dump xmltree "$APK" AndroidManifest.xml > /tmp/manifest.txt
-          grep -E "MainActivity|FirebaseInitProvider|FirebaseMessagingService|POST_NOTIFICATIONS|READ_CONTACTS|default_notification_channel_id" /tmp/manifest.txt
+          grep -E "MainActivity|FirebaseInitProvider|FirebaseMessagingService|POST_NOTIFICATIONS|READ_CONTACTS|default_notification_channel_id" /tmp/manifest.txt && grep -q "WRITE_CONTACTS" /tmp/manifest.txt
           "$BT/aapt" dump resources "$APK" | grep -E "google_app_id|gcm_defaultSenderId|default_web_client_id"
           grep rgcfaIncludeGoogle android/variables.gradle
           for d in $(unzip -Z1 "$APK" 'classes*.dex'); do unzip -p "$APK" "$d"; done > /tmp/classes.dex
