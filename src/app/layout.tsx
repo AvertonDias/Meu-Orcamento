@@ -54,7 +54,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DirtyStateProvider>
             <TooltipProvider>
               <PermissionDialogProvider>
-                <PwaRegistry />
+                <PwaRegistry /><SentryInit />
                 <FirebaseAuthHandler />
                 <main className="flex-grow">{children}</main>
                 <footer className="w-full py-2 px-4 text-center text-xs text-muted-foreground bg-background/80 backdrop-blur-sm border-t">
@@ -79,3 +79,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+import { SentryInit } from '@/components/sentry-init';
+
