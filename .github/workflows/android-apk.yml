@@ -75,7 +75,7 @@ jobs:
       - name: Icone real + push FCM (permissao, canal, google-services)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-          python3 scripts/patch-android.py
+          python3 scripts/patch-android.py && python3 scripts/app-update-patch.py
 
       - name: Build APK (debug, assinatura fixa)
         working-directory: android
