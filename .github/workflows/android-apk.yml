@@ -103,7 +103,7 @@ jobs:
           grep rgcfaIncludeGoogle android/variables.gradle
           for d in $(unzip -Z1 "$APK" 'classes*.dex'); do unzip -p "$APK" "$d"; done > /tmp/classes.dex
           grep -a -q "com/google/android/gms/auth/api/signin/GoogleSignIn" /tmp/classes.dex && echo "GoogleSignIn presente no dex (play-services-auth em runtime)"
-          grep -a -q "com/google/firebase/messaging/FirebaseMessagingService" /tmp/classes.dex && echo "FirebaseMessaging presente no dex"
+          grep -a -q "com/google/firebase/messaging/FirebaseMessagingService" /tmp/classes.dex && grep -a -q "AppUpdatePlugin" /tmp/classes.dex && echo "AppUpdatePlugin presente no APK" || { echo "::error::AppUpdatePlugin ausente no APK"; exit 1; } && grep -a -q "downloadAndInstall" /tmp/classes.dex || { echo "::error::downloadAndInstall ausente no APK"; exit 1; } && echo "FirebaseMessaging presente no dex"
           "$BT/apksigner" verify --verbose --print-certs "$APK"; SIGNER_SHA1=$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-1 digest: //p' | head -1 | tr -d ':' | tr 'a-f' 'A-F'); EXPECTED_NORM=$(echo "$EXPECTED_SHA1" | tr -d ':'); echo "APK signer SHA-1: $SIGNER_SHA1 (esperado: $EXPECTED_NORM)"; if [ "$SIGNER_SHA1" != "$EXPECTED_NORM" ]; then echo "::error::APK assinado com SHA-1 diferente do registrado no Firebase/Google (causa do erro 10)."; exit 1; fi
           ls -lh "$APK"
       - name: Publicar na release apos validacao (tags v*)
