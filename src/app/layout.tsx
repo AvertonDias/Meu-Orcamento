@@ -11,7 +11,7 @@ import FirebaseAuthHandler from '@/components/firebase-auth-handler';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { DirtyStateProvider } from '@/contexts/dirty-state-context';
 import { ApkUpdateBanner } from '@/components/apk-update-banner';
-import { APP_VERSION } from '@/lib/app-version';
+import { APP_VERSION } from '@/lib/app-version'; import ApkInstalledNotice from '@/components/ApkInstalledNotice';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     </a>
                   </div>
                 </footer>
-                <ApkUpdateBanner />
+                <ApkUpdateBanner /><ApkInstalledNotice />
                 <Toaster />
               </PermissionDialogProvider>
             </TooltipProvider>
