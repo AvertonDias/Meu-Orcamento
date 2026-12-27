@@ -253,9 +253,9 @@ export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { ope
   const filtrados = contacts.filter((c) => ((c.name?.display || "") + " " + (c.phones?.[0]?.number || "")).toLowerCase().includes(busca.toLowerCase()));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="max-h-[85vh]">
+      <DialogContent className="top-2 flex max-h-[calc(100dvh-1rem)] translate-y-0 flex-col sm:top-[50%] sm:max-h-[85dvh] sm:translate-y-[-50%]" style={viewportHeight ? { maxHeight: Math.max(280, viewportHeight - 16) } : undefined}>
         <DialogHeader className="shrink-0"><DialogTitle>Contatos da agenda</DialogTitle><DialogDescription>Selecione um contato para importar como cliente. {contacts.length} contato(s) encontrado(s).</DialogDescription></DialogHeader>
-        <Input placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
+        <Input className="shrink-0" placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
         <ScrollArea className="min-h-0 flex-1 pr-3"><div className="space-y-2">
           {filtrados.map((c, i) => (
             <button key={c.contactId || i} type="button" className="w-full rounded-md border p-3 text-left hover:bg-accent" onClick={() => { setOpen(false); onSelect(c); }}>
