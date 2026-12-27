@@ -249,14 +249,14 @@ export function ContactImportModals({
 }
 
 export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { open: boolean; setOpen: (v: boolean) => void; contacts: any[]; onSelect: (c: any) => void }) {
-  const [busca, setBusca] = useState(""); const [viewportHeight, setViewportHeight] = useState<number | null>(null); useEffect(() => { if (!open) return; const vv = window.visualViewport; if (!vv) return; const update = () => setViewportHeight(vv.height); update(); vv.addEventListener("resize", update); vv.addEventListener("scroll", update); return () => { vv.removeEventListener("resize", update); vv.removeEventListener("scroll", update); }; }, [open]);
+  const [busca, setBusca] = useState(""); /* modal estavel: altura somente via CSS dvh, sem listeners de viewport/teclado */
   const filtrados = contacts.filter((c) => ((c.name?.display || "") + " " + (c.phones?.[0]?.number || "")).toLowerCase().includes(busca.toLowerCase()));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="top-2 flex max-h-[calc(100dvh-1rem)] translate-y-0 flex-col sm:top-[50%] sm:max-h-[85dvh] sm:translate-y-[-50%]" style={viewportHeight ? { maxHeight: Math.max(280, viewportHeight - 16) } : undefined}>
+      <DialogContent onInteractOutside={(event) => event.preventDefault()} onPointerDownOutside={(event) => event.preventDefault()} onFocusOutside={(event) => event.preventDefault()} className="top-2 flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] translate-y-0 flex-col overflow-hidden sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:translate-y-[-50%]" style={viewportHeight ? { maxHeight: Math.max(280, viewportHeight - 16) } : undefined}>
         <DialogHeader className="shrink-0"><DialogTitle>Contatos da agenda</DialogTitle><DialogDescription>Selecione um contato para importar como cliente. {contacts.length} contato(s) encontrado(s).</DialogDescription></DialogHeader>
-        <Input className="shrink-0" placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
-        <ScrollArea className="min-h-0 flex-1 pr-3"><div className="space-y-2">
+        <Input className="shrink-0 text-base" placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
+        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pr-3 [-webkit-overflow-scrolling:touch]"><div className="space-y-2">
           {filtrados.map((c, i) => (
             <button key={c.contactId || i} type="button" className="w-full rounded-md border p-3 text-left hover:bg-accent" onClick={() => { setOpen(false); onSelect(c); }}>
               <span className="block font-medium">{c.name?.display || "Sem nome"}</span>
@@ -264,7 +264,7 @@ export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { ope
             </button>
           ))}
           {filtrados.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>}
-        </div></ScrollArea>
+        </div></div>
         <DialogFooter className="shrink-0"><DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose></DialogFooter>
       </DialogContent>
     </Dialog>
