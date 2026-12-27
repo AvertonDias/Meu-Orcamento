@@ -1,6 +1,6 @@
+'use client';
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-'use client';
 
 import React, { useState, useEffect } from 'react';
 import type { ClienteData } from '@/lib/types';
