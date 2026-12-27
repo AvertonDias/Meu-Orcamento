@@ -249,7 +249,7 @@ export function ContactImportModals({
 }
 
 export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { open: boolean; setOpen: (v: boolean) => void; contacts: any[]; onSelect: (c: any) => void }) {
-  const [busca, setBusca] = useState(""); /* modal estavel: altura somente via CSS dvh, sem listeners */ de viewport/teclado */
+  const [busca, setBusca] = useState(""); // modal estavel: altura somente via CSS dvh, sem listeners */ de viewport/teclado */
   const filtrados = contacts.filter((c) => ((c.name?.display || "") + " " + (c.phones?.[0]?.number || "")).toLowerCase().includes(busca.toLowerCase()));
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -270,3 +270,4 @@ export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { ope
   );
 }
       
+    
