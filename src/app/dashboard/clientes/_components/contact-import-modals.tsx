@@ -1,20 +1,19 @@
 'use client';
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
-import React, { useState, useEffect } from 'react';
-import type { ClienteData } from '@/lib/types';
-
+import React, { useEffect, useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
+  DialogHeader,
+  DialogTitle,
 } from '@/components/ui/dialog';
-
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,219 +23,114 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-
-import { Button } from '@/components/ui/button';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Label } from '@/components/ui/label';
-
-/* -------------------------------------------------------------------------- */
-/* TIPOS                                                                       */
-/* -------------------------------------------------------------------------- */
+import type { ClienteData } from '@/lib/types';
 
 export interface SelectedContactDetails {
   name: string[];
-  email: string[];
   tel: string[];
+  email: string[];
   address: string[];
 }
 
 interface ContactImportModalsProps {
   isContactSelectionModalOpen: boolean;
   setIsContactSelectionModalOpen: (isOpen: boolean) => void;
-  selectedContactDetails: SelectedContactDetails | null;
-  onConfirmContactSelection: (selectedData: Partial<ClienteData>) => void;
-
-  isDuplicateAlertOpen: boolean;
-  setIsDuplicateAlertOpen: (isOpen: boolean) => void;
-  duplicateMessage: string;
-
+  contactDetails: SelectedContactDetails | null;
+  onConfirmContactSelection: (data: Partial<ClienteData>) => void;
   isApiNotSupportedAlertOpen: boolean;
   setIsApiNotSupportedAlertOpen: (isOpen: boolean) => void;
 }
 
-/* -------------------------------------------------------------------------- */
-/* HELPERS                                                                     */
-/* -------------------------------------------------------------------------- */
+function formatPhoneNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return phone;
+}
 
-const normalizePhone = (value: string) =>
-  value.replace(/\D/g, '').replace(/^55/, '');
-
-const normalizeEmail = (value: string) =>
-  value.trim().toLowerCase();
-
-/* -------------------------------------------------------------------------- */
-/* COMPONENTE                                                                   */
-/* -------------------------------------------------------------------------- */
+function formatAddress(address: string): string {
+  return address.replace(/\n/g, ', ');
+}
 
 export function ContactImportModals({
   isContactSelectionModalOpen,
   setIsContactSelectionModalOpen,
-  selectedContactDetails,
+  contactDetails,
   onConfirmContactSelection,
-  isDuplicateAlertOpen,
-  setIsDuplicateAlertOpen,
-  duplicateMessage,
   isApiNotSupportedAlertOpen,
   setIsApiNotSupportedAlertOpen,
 }: ContactImportModalsProps) {
-  const [selectedTel, setSelectedTel] = useState<string | null>(null);
-  const [selectedEmail, setSelectedEmail] = useState<string | null>(null);
-  const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
-
-  /* ------------------------------------------------------------------------ */
-  /* RESET AO ABRIR MODAL                                                     */
-  /* ------------------------------------------------------------------------ */
+  const [selectedTel, setSelectedTel] = useState<string | undefined>(undefined);
+  const [selectedEmail, setSelectedEmail] = useState<string | undefined>(undefined);
+  const [selectedAddress, setSelectedAddress] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    if (!selectedContactDetails) return;
-
-    setSelectedTel(selectedContactDetails.tel?.[0] ?? null);
-    setSelectedEmail(selectedContactDetails.email?.[0] ?? null);
-    setSelectedAddress(selectedContactDetails.address?.[0] ?? null);
-  }, [selectedContactDetails]);
-
-  /* ------------------------------------------------------------------------ */
-  /* CONFIRMAÇÃO                                                             */
-  /* ------------------------------------------------------------------------ */
+    if (contactDetails) {
+      setSelectedTel(contactDetails.tel[0]);
+      setSelectedEmail(contactDetails.email[0]);
+      setSelectedAddress(contactDetails.address[0]);
+    }
+  }, [contactDetails]);
 
   const handleConfirm = () => {
-    if (!selectedContactDetails) return;
-
-    const data: Partial<ClienteData> = {
-      nome: selectedContactDetails.name?.[0]?.trim() || 'Sem nome',
-    };
-
-    if (selectedTel) {
-      data.telefones = [
-        {
-          nome: 'Principal',
-          numero: normalizePhone(selectedTel),
-        },
-      ];
-    }
-
-    if (selectedEmail) {
-      data.email = normalizeEmail(selectedEmail);
-    }
-
-    if (selectedAddress) {
-      data.endereco = selectedAddress;
-    }
-
+    const data: Partial<ClienteData> = {};
+    if (contactDetails?.name?.length) data.nome = contactDetails.name[0];
+    if (selectedTel) data.telefones = [{ nome: 'Principal', numero: formatPhoneNumber(selectedTel) }];
+    if (selectedEmail) data.email = selectedEmail;
+    if (selectedAddress) data.endereco = formatAddress(selectedAddress);
     onConfirmContactSelection(data);
   };
 
-  /* ------------------------------------------------------------------------ */
-  /* UI                                                                       */
-  /* ------------------------------------------------------------------------ */
+  const renderOptions = (
+    label: string,
+    options: string[],
+    value: string | undefined,
+    onChange: (v: string) => void,
+    format: (v: string) => string = (v) => v,
+  ) =>
+    options.length > 0 ? (
+      <div className="space-y-2">
+        <Label>{label}</Label>
+        <RadioGroup value={value} onValueChange={onChange}>
+          {options.map((option) => (
+            <div key={option} className="flex items-center gap-2">
+              <RadioGroupItem value={option} id={`${label}-${option}`} />
+              <Label htmlFor={`${label}-${option}`} className="font-normal">{format(option)}</Label>
+            </div>
+          ))}
+        </RadioGroup>
+      </div>
+    ) : null;
 
   return (
     <>
-      {/* MODAL DE SELEÇÃO */}
-      <Dialog
-        open={isContactSelectionModalOpen}
-        onOpenChange={setIsContactSelectionModalOpen}
-      >
-        <DialogContent>
+      <Dialog open={isContactSelectionModalOpen} onOpenChange={setIsContactSelectionModalOpen}>
+        <DialogContent className="max-h-[92dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Selecionar dados do contato</DialogTitle>
-            <DialogDescription>
-              O contato possui mais de uma informação. Escolha quais deseja usar.
-            </DialogDescription>
+            <DialogDescription>Escolha quais dados deseja importar.</DialogDescription>
           </DialogHeader>
-
           <div className="space-y-4">
-            {selectedContactDetails?.tel && selectedContactDetails.tel.length > 1 && (
-              <div>
-                <Label>Telefone</Label>
-                <RadioGroup
-                  value={selectedTel ?? undefined}
-                  onValueChange={setSelectedTel}
-                >
-                  {selectedContactDetails.tel.map(t => (
-                    <div key={t} className="flex items-center gap-2">
-                      <RadioGroupItem value={t} id={`tel-${t}`} />
-                      <Label htmlFor={`tel-${t}`}>{t}</Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            )}
-
-            {selectedContactDetails?.email && selectedContactDetails.email.length > 1 && (
-              <div>
-                <Label>Email</Label>
-                <RadioGroup
-                  value={selectedEmail ?? undefined}
-                  onValueChange={setSelectedEmail}
-                >
-                  {selectedContactDetails.email.map(e => (
-                    <div key={e} className="flex items-center gap-2">
-                      <RadioGroupItem value={e} id={`email-${e}`} />
-                      <Label htmlFor={`email-${e}`}>{e}</Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            )}
-
-            {selectedContactDetails?.address && selectedContactDetails.address.length > 1 && (
-              <div>
-                <Label>Endereço</Label>
-                <RadioGroup
-                  value={selectedAddress ?? undefined}
-                  onValueChange={setSelectedAddress}
-                >
-                  {selectedContactDetails.address.map((a, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <RadioGroupItem value={a} id={`addr-${index}`} />
-                      <Label htmlFor={`addr-${index}`}>{a}</Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            )}
+            {contactDetails?.name?.[0] ? <p className="font-medium">{contactDetails.name[0]}</p> : null}
+            {renderOptions('Telefone', contactDetails?.tel ?? [], selectedTel, setSelectedTel, formatPhoneNumber)}
+            {renderOptions('E-mail', contactDetails?.email ?? [], selectedEmail, setSelectedEmail)}
+            {renderOptions('Endereço', contactDetails?.address ?? [], selectedAddress, setSelectedAddress, formatAddress)}
           </div>
-
           <DialogFooter>
-            <DialogClose>
-              <Button onClick={handleConfirm}>
-                Confirmar importação
-              </Button>
+            <DialogClose asChild>
+              <Button variant="outline">Cancelar</Button>
             </DialogClose>
+            <Button onClick={handleConfirm}>Confirmar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* ALERTA DUPLICADO */}
-      <AlertDialog
-        open={isDuplicateAlertOpen}
-        onOpenChange={setIsDuplicateAlertOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cliente já existente</AlertDialogTitle>
-            <AlertDialogDescription>
-              {duplicateMessage}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogAction>OK</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      {/* API NÃO SUPORTADA */}
-      <AlertDialog
-        open={isApiNotSupportedAlertOpen}
-        onOpenChange={setIsApiNotSupportedAlertOpen}
-      >
+      <AlertDialog open={isApiNotSupportedAlertOpen} onOpenChange={setIsApiNotSupportedAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Função indisponível</AlertDialogTitle>
             <AlertDialogDescription>
-              Este dispositivo ou navegador não suporta importação de contatos.
-              Utilize um celular compatível ou cadastre manualmente.
+              Seu navegador não suporta a importação de contatos. Use o aplicativo ou um navegador compatível.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -248,27 +142,64 @@ export function ContactImportModals({
   );
 }
 
-export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { open: boolean; setOpen: (v: boolean) => void; contacts: any[]; onSelect: (c: any) => void }) {
-  const [busca, setBusca] = useState(""); // modal estavel: altura somente via CSS dvh, sem listeners */ de viewport/teclado */
-  const filtrados = contacts.filter((c) => ((c.name?.display || "") + " " + (c.phones?.[0]?.number || "")).toLowerCase().includes(busca.toLowerCase()));
+export interface AgendaContact {
+  nome: string;
+  telefone: string;
+}
+
+export function AgendaContactsModal({
+  open,
+  setOpen,
+  contacts,
+  onSelect,
+}: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  contacts: AgendaContact[];
+  onSelect: (c: AgendaContact) => void;
+}) {
+  const [busca, setBusca] = useState('');
+  const filtrados = contacts.filter((c) =>
+    `${c.nome} ${c.telefone}`.toLowerCase().includes(busca.toLowerCase()),
+  );
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent onInteractOutside={(event) => event.preventDefault()} onPointerDownOutside={(event) => event.preventDefault()} onFocusOutside={(event) => event.preventDefault()} className="top-2 flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] translate-y-0 flex-col overflow-hidden sm:top-[50%] sm:h-auto sm:max-h-[90dvh] sm:translate-y-[-50%]" style={viewportHeight ? { maxHeight: Math.max(280, viewportHeight - 16) } : undefined}>
-        <DialogHeader className="shrink-0"><DialogTitle>Contatos da agenda</DialogTitle><DialogDescription>Selecione um contato para importar como cliente. {contacts.length} contato(s) encontrado(s).</DialogDescription></DialogHeader>
-        <Input className="shrink-0 text-base" placeholder="Buscar por nome ou telefone" value={busca} onChange={(e: any) => setBusca(e.target.value)} />
-        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pr-3 [-webkit-overflow-scrolling:touch]"><div className="space-y-2">
-          {filtrados.map((c, i) => (
-            <button key={c.contactId || i} type="button" className="w-full rounded-md border p-3 text-left hover:bg-accent" onClick={() => { setOpen(false); onSelect(c); }}>
-              <span className="block font-medium">{c.name?.display || "Sem nome"}</span>
-              <span className="block text-sm text-muted-foreground">{c.phones?.[0]?.number || c.emails?.[0]?.address || "Sem telefone"}</span>
-            </button>
-          ))}
-          {filtrados.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>}
-        </div><DialogFooter className="shrink-0"><DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose></DialogFooter>
+      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] max-w-md flex-col gap-3 overflow-hidden p-4 sm:max-w-md">
+        <DialogHeader className="shrink-0 text-left">
+          <DialogTitle>Contatos da agenda</DialogTitle>
+          <DialogDescription>Toque em um contato para preencher o cadastro.</DialogDescription>
+        </DialogHeader>
+        <Input
+          className="h-11 shrink-0 text-base"
+          placeholder="Buscar contato..."
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+        />
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+          <div className="space-y-1">
+            {filtrados.map((c, i) => (
+              <button
+                key={`${c.telefone}-${i}`}
+                type="button"
+                className="flex w-full flex-col rounded-lg border px-3 py-2 text-left active:bg-muted"
+                onClick={() => onSelect(c)}
+              >
+                <span className="font-medium">{c.nome}</span>
+                <span className="text-sm text-muted-foreground">{c.telefone}</span>
+              </button>
+            ))}
+            {filtrados.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>
+            ) : null}
+          </div>
+        </div>
+        <DialogFooter className="shrink-0">
+          <DialogClose asChild>
+            <Button variant="outline">Fechar</Button>
+          </DialogClose>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
-      
-    
-    
