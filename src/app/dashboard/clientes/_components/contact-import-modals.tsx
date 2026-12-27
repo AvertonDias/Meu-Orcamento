@@ -264,8 +264,7 @@ export function AgendaContactsModal({ open, setOpen, contacts, onSelect }: { ope
             </button>
           ))}
           {filtrados.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Nenhum contato encontrado.</p>}
-        </div></div>
-        <DialogFooter className="shrink-0"><DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose></DialogFooter>
+        </div><DialogFooter className="shrink-0"><DialogClose asChild><Button variant="outline">Cancelar</Button></DialogClose></DialogFooter>
       </DialogContent>
     </Dialog>
   );
