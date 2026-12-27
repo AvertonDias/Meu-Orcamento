@@ -12,14 +12,14 @@ export function ApkUpdateBanner() {
     const installed = (await AppInfo.getInfo()).version;
     const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`); if (!r.ok) return;
     const rel = await r.json(); const latest = String(rel.tag_name||"").replace(/^v/,"");
-    const asset = (rel.assets||[]).find((a:any)=>String(a.name).endsWith(".apk"));
+    const asset = (rel.assets||[]).find((a:any)=>a.name===`meu-orcamento-v${latest}.apk`) || (rel.assets||[]).find((a:any)=>String(a.name).endsWith(".apk"));
     if (latest && asset && isOlder(installed, latest)) setInfo({version:latest,url:asset.browser_download_url});
   } catch {} })(); }, []);
   if (!info || dismissed) return null;
   const update = async () => { setBusy(true); setProgress(0); try {
     await AppUpdate.addListener("downloadProgress", (e:any)=>setProgress(e.progress||0));
     await AppUpdate.downloadAndInstall({url: info.url});
-  } catch (e:any) { const m=String(e?.message||e||""); if(/not implemented|unavailable/i.test(m)) window.open(info.url,"_system"); else alert(m||"Não foi possível atualizar por dentro do app."); } finally { setBusy(false); } };
+  } catch (e:any) { const m=String(e?.message||e||""); alert(m||"Não foi possível atualizar por dentro do app."); } finally { setBusy(false); } };
   return (<div style={{position:"fixed",left:12,right:12,bottom:12,zIndex:9999,background:"#111827",color:"#fff",borderRadius:16,padding:16,boxShadow:"0 10px 30px rgba(0,0,0,.35)",fontFamily:"sans-serif"}}>
     <div style={{fontWeight:700}}>Nova versão disponível: {info.version}</div>
     <div style={{fontSize:14,opacity:.85,marginTop:4}}>{busy ? `Baixando atualização… ${progress}%` : "Atualize por dentro do app, sem abrir o navegador."}</div>
