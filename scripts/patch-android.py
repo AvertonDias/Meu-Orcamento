@@ -8,7 +8,7 @@ for d,px in sizes.items():
     out=root/"res"/("mipmap-"+d); out.mkdir(parents=True,exist_ok=True)
     for name in ["ic_launcher.png","ic_launcher_round.png"]:
         subprocess.check_call(["convert",src,"-resize",str(px)+"x"+str(px)+"!",str(out/name)])
-    f=fg[d]; inner=int(f*0.72)
+    f=fg[d]; inner=int(f*0.55)
     subprocess.check_call(["convert",src,"-resize",str(inner)+"x"+str(inner)+"!","-gravity","center","-background","none","-extent",str(f)+"x"+str(f),str(out/"ic_launcher_foreground.png")])
 print("icones ok")
 # AndroidManifest: POST_NOTIFICATIONS + canal padrao FCM
