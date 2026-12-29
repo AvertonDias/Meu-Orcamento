@@ -19,7 +19,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 export const metadata: Metadata = {
   title: 'Meu orçamento',
   description: 'Gere orçamentos de serviços de forma rápida, precisa e profissional.',
-  manifest: '/manifest.json',
+  manifest: '/manifest.json?v=2',
   icons: { icon: '/ico_v3.png', apple: '/apple-touch-icon.png' },
   appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Meu orçamento' },
   other: { 'mobile-web-app-capable': 'yes' },
