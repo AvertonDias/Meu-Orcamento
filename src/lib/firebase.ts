@@ -8,7 +8,7 @@ import { getMessaging, isSupported } from "firebase/messaging";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDiKZq6bOkazeGAbh-bpjePrOeT5EhPX_0",
-  authDomain: "gutters-budget-pro.firebaseapp.com",
+  authDomain: "meuorcamento.vercel.app",
   databaseURL: "https://gutters-budget-pro-default-rtdb.firebaseio.com",
   projectId: "gutters-budget-pro",
   storageBucket: "gutters-budget-pro.firebasestorage.app",

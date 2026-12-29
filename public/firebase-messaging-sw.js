@@ -7,7 +7,7 @@ importScripts('https://www.gstatic.com/firebasejs/9.0.0/firebase-messaging-compa
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey: "AIzaSyDiKZq6bOkazeGAbh-bpjePrOeT5EhPX_0",
-  authDomain: "gutters-budget-pro.firebaseapp.com",
+  authDomain: "meuorcamento.vercel.app",
   projectId: "gutters-budget-pro",
   storageBucket: "gutters-budget-pro.appspot.com",
   messagingSenderId: "766057124102",
