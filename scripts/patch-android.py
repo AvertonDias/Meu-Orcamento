@@ -128,7 +128,7 @@ print("signingConfig fixo ok")
 # asset_statements: PWA detecta APK instalado (getInstalledRelatedApps)
 sp=root/'res'/'values'/'strings.xml'; s=sp.read_text()
 if 'asset_statements' not in s:
-    s=s.replace('</resources>', '    <string name="asset_statements" translatable="false">[{&quot;relation&quot;: [&quot;delegate_permission/common.handle_all_urls&quot;], &quot;target&quot;: {&quot;namespace&quot;: &quot;web&quot;, &quot;site&quot;: &quot;https://meuorcamento.vercel.app&quot;}}]</string>\n</resources>')
+    s=s.replace('</resources>', '    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://meuorcamento.vercel.app\"}}]</string>\n</resources>')
     sp.write_text(s)
 mp=root/'AndroidManifest.xml'; m=mp.read_text()
 if 'asset_statements' not in m:
