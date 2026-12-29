@@ -172,6 +172,21 @@ export function AgendaContactsModal({
   onSelect: (c: any) => void;
 }) {
   const [busca, setBusca] = useState('');
+  // Teclado (APK/Chrome): o dialogo padrao e centralizado (top-50%) com
+  // max-h-92dvh; ao subir o teclado a area util encolhe, cabecalho/busca/
+  // rodape (shrink-0) espremem a lista (flex-1 min-h-0) ate sumir e sobra
+  // so o overlay cinza. Ancorar no topo com altura = visualViewport real.
+  const [vvH, setVvH] = useState<number | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport;
+    const upd = () => setVvH(vv ? Math.round(vv.height) : window.innerHeight);
+    upd();
+    vv?.addEventListener('resize', upd);
+    vv?.addEventListener('scroll', upd);
+    window.addEventListener('resize', upd);
+    return () => { vv?.removeEventListener('resize', upd); vv?.removeEventListener('scroll', upd); window.removeEventListener('resize', upd); };
+  }, [open]);
   const nomeDe = (c: any) => c?.name?.display || c?.nome || c?.name || '';
   const telDe = (c: any) => c?.phones?.[0]?.number || c?.telefone || '';
   const filtrados = contacts.filter((c) =>
@@ -180,7 +195,10 @@ export function AgendaContactsModal({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent className="flex max-h-[92dvh] w-[calc(100vw-1rem)] max-w-md flex-col gap-3 overflow-hidden p-4 sm:max-w-md">
+      <DialogContent
+        className="flex w-[calc(100vw-1rem)] max-w-md flex-col gap-3 overflow-hidden p-4 sm:max-w-md"
+        style={{ top: 8, transform: 'translateX(-50%)', height: vvH ? Math.max(280, vvH - 16) : 'calc(100dvh - 16px)', maxHeight: vvH ? Math.max(280, vvH - 16) : 'calc(100dvh - 16px)' }}
+      >
         <DialogHeader className="shrink-0 text-left">
           <DialogTitle>Contatos da agenda</DialogTitle>
           <DialogDescription>Toque em um contato para preencher o cadastro.</DialogDescription>
@@ -198,7 +216,7 @@ export function AgendaContactsModal({
                 key={`${telDe(c)}-${i}`}
                 type="button"
                 className="flex w-full flex-col rounded-lg border px-3 py-2 text-left active:bg-muted"
-                onClick={() => onSelect(c)}
+                onClick={() => { setOpen(false); onSelect(c); }}
               >
                 <span className="font-medium">{nomeDe(c)}</span>
                 <span className="text-sm text-muted-foreground">{telDe(c)}</span>

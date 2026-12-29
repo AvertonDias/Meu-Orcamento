@@ -125,14 +125,30 @@ if "meuOrcamentoDebug" not in a:
     ap.write_text(a)
 print("signingConfig fixo ok")
 
-# asset_statements: PWA detecta APK instalado (getInstalledRelatedApps)
+# asset_statements: PWA detecta APK instalado (getInstalledRelatedApps).
+# Reescrever SEMPRE (remover qualquer declaracao anterior): a antiga, com
+# aspas cruas/&quot;, quebrava a deteccao. Forma oficial: aspas escapadas
+# \" dentro da string do strings.xml.
 sp=root/'res'/'values'/'strings.xml'; s=sp.read_text()
-if 'asset_statements' not in s:
-    s=s.replace('</resources>', '    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://meuorcamento.vercel.app\"}}]</string>\n</resources>')
-    sp.write_text(s)
+s=re.sub(r'\s*<string name="asset_statements"[^>]*>.*?</string>', '', s, flags=re.S)
+asset='<string name="asset_statements" translatable="false">[{\\"relation\\": [\\"delegate_permission/common.handle_all_urls\\"], \\"target\\": {\\"namespace\\": \\"web\\", \\"site\\": \\"https://meuorcamento.vercel.app\\"}}]</string>'
+assert '</resources>' in s, 'strings.xml sem </resources>'
+s=s.replace('</resources>', '    '+asset+'\n</resources>', 1)
+sp.write_text(s)
+assert sp.read_text().count('name="asset_statements"')==1
 mp=root/'AndroidManifest.xml'; m=mp.read_text()
-if 'asset_statements' not in m:
-    i=m.find('>',m.find('<application'))+1
-    m=m[:i]+'\n        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />'+m[i:]
-    mp.write_text(m)
-print('asset_statements ok')
+m=re.sub(r'\s*<meta-data[^>]*android:name="asset_statements"[^>]*/>', '', m)
+i=m.find('>',m.find('<application'))+1
+assert i>0, '<application> nao encontrado no manifest'
+m=m[:i]+'\n        <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />'+m[i:]
+# windowSoftInputMode adjustResize na activity principal: com o teclado
+# aberto a janela redimensiona em vez de o teclado cobrir o modal.
+if 'windowSoftInputMode' in m:
+    m=re.sub(r'android:windowSoftInputMode="[^"]*"', 'android:windowSoftInputMode="adjustResize"', m)
+else:
+    m,n=re.subn(r'(<activity\b[^>]*)>', r'\1 android:windowSoftInputMode="adjustResize">', m, count=1)
+    assert n==1, 'nenhuma <activity> no manifest p/ windowSoftInputMode'
+mp.write_text(m)
+assert mp.read_text().count('android:name="asset_statements"')==1
+assert 'android:windowSoftInputMode="adjustResize"' in mp.read_text()
+print('asset_statements reescrito + windowSoftInputMode adjustResize ok')
