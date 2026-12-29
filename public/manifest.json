@@ -6,32 +6,19 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#317CAB",
   "theme_color": "#64B5F6",
-  "lang": "pt-BR", "prefer_related_applications": false, "related_applications": [{"platform": "play", "id": "com.meuorcamento.app"}],
+  "lang": "pt-BR",
+  "prefer_related_applications": false,
+  "related_applications": [
+    { "platform": "play", "id": "com.meuorcamento.app" },
+    { "platform": "webapp", "url": "https://meuorcamento.vercel.app/manifest.json" }
+  ],
   "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
