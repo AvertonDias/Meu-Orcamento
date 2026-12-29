@@ -14,7 +14,9 @@ print("icones ok")
 # fundo do icone adaptativo: azul do app (media do azul da arte) em toda a area
 bg=root/"res/values"; bg.mkdir(parents=True,exist_ok=True)
 (bg/"ic_launcher_background.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#317CAB</color>\n</resources>\n')
-print("fundo adaptativo #317CAB")
+draw=root/"res/drawable"; draw.mkdir(parents=True,exist_ok=True)
+(draw/"ic_launcher_background.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">\n    <path android:fillColor="#FF317CAB" android:pathData="M0,0h108v108h-108z"/>\n</vector>\n')
+print("fundo adaptativo #317CAB (color + drawable)")
 # AndroidManifest: POST_NOTIFICATIONS + canal padrao FCM
 mp=root/"AndroidManifest.xml"; m=mp.read_text()
 if "POST_NOTIFICATIONS" not in m:
