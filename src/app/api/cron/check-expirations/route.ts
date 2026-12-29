@@ -52,71 +52,79 @@ export async function GET(request: NextRequest) {
   const messaging = getMessaging(app);
 
 
-  console.log('Verificando orçamentos prestes a vencer...');
-
   try {
-    const orcamentosPendentesSnapshot = await db.collection('orcamentos').where('status', '==', 'Pendente').get();
-
-    if (orcamentosPendentesSnapshot.empty) {
-      console.log('Nenhum orçamento pendente encontrado.');
-      return NextResponse.json({ success: true, message: 'Nenhum orçamento pendente.' });
-    }
-
+    const HORA = 60 * 60 * 1000;
+    const DIA = 24 * HORA;
     const now = new Date();
-    let notificationsSent = 0;
-
-    for (const doc of orcamentosPendentesSnapshot.docs) {
+    const fmt = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const contadores = { venceEm3Dias: 0, prestesAVencer: 0, vencidos: 0, saldoAReceber: 0, expirados: 0, semToken: 0, falhas: 0 };
+    const tokenCache = new Map<string, string | null>();
+    const getToken = async (userId?: string) => {
+      if (!userId) return null;
+      if (!tokenCache.has(userId)) {
+        const userDoc = await db.collection('users').doc(userId).get();
+        tokenCache.set(userId, userDoc.exists ? (userDoc.data()?.fcmToken || null) : null);
+      }
+      return tokenCache.get(userId) ?? null;
+    };
+    // Envia e so marca como enviado se houver token e o envio der certo.
+    const avisar = async (doc: any, orcamento: Orcamento, marcador: string, title: string, body: string) => {
+      if ((orcamento as any)[marcador]) return false;
+      const token = await getToken(orcamento.userId);
+      if (!token) { contadores.semToken++; return false; }
+      try {
+        await messaging.send({
+          token,
+          notification: { title, body },
+          data: { link: `/orcamentos/${doc.id}` },
+          android: { notification: { channelId: 'orcamentos' } },
+        });
+      } catch (e) {
+        console.error(`Falha ao enviar aviso ${marcador} do orcamento ${doc.id}:`, e);
+        contadores.falhas++;
+        return false;
+      }
+      await doc.ref.update({ [marcador]: true });
+      return true;
+    };
+    const snapshot = await db.collection('orcamentos').where('status', 'in', ['Pendente', 'Vencido', 'Concluído']).get();
+    for (const doc of snapshot.docs) {
       const orcamento = doc.data() as Orcamento;
-      const validade = Number(orcamento.validadeDias);
-      if (!validade) continue;
-
-      const dataCriacao = parseISO(orcamento.dataCriacao);
-      const dataValidade = addDays(dataCriacao, validade);
-
-      // Se já venceu, atualiza o status e pula
-      if (isPast(dataValidade)) {
-        await doc.ref.update({ status: 'Vencido' });
+      const numero = orcamento.numeroOrcamento || doc.id;
+      const cliente = (orcamento as any).clienteNome || (orcamento as any).cliente?.nome || 'Cliente';
+      const valor = fmt(Number(orcamento.totalVenda) || 0);
+      if (orcamento.status === 'Concluído') {
+        const saldo = (Number(orcamento.totalVenda) || 0) - (Number(orcamento.valorPago) || 0);
+        const conclusao = orcamento.dataConclusao ? parseISO(orcamento.dataConclusao) : null;
+        if (conclusao && !isNaN(conclusao.getTime()) && now.getTime() - conclusao.getTime() >= 3 * DIA && saldo > 0.009) {
+          if (await avisar(doc, orcamento, 'notificacaoSaldoEnviada', 'Saldo a receber', `Orcamento #${numero} (${cliente}): saldo de ${fmt(saldo)} a receber.`)) contadores.saldoAReceber++;
+        }
         continue;
       }
-      
-      // Se falta 24h ou menos para vencer E a notificação não foi enviada
-      const horasParaVencer = differenceInHours(dataValidade, now);
-      if (horasParaVencer > 0 && horasParaVencer <= 24 && !orcamento.notificacaoVencimentoEnviada) {
-        const empresaDoc = await db.collection('empresa').doc(orcamento.userId).get();
-        if (empresaDoc.exists) {
-          const empresaData = empresaDoc.data() as EmpresaData;
-          const fcmToken = empresaData.fcmToken;
-
-          if (fcmToken) {
-            const message = {
-              token: fcmToken,
-              android: { priority: 'high' as const, notification: { channelId: 'orcamentos', sound: 'default' } }, notification: {
-                title: 'Orçamento prestes a vencer!',
-                body: `O orçamento Nº ${orcamento.numeroOrcamento} para ${orcamento.cliente.nome} (${formatCurrency(orcamento.totalVenda)}) está próximo de expirar.`
-              },
-              webpush: {
-                fcmOptions: {
-                  link: `/dashboard/orcamento?clienteId=${orcamento.cliente.id}`
-                }
-              }
-            };
-            
-            await messaging.send(message);
-            notificationsSent++;
-          }
+      const validadeDias = Number(orcamento.validadeDias);
+      if (!validadeDias || !orcamento.dataCriacao) continue;
+      const dataValidade = addDays(parseISO(orcamento.dataCriacao), validadeDias);
+      if (isNaN(dataValidade.getTime())) continue;
+      const diff = dataValidade.getTime() - now.getTime();
+      if (orcamento.status === 'Pendente' && diff <= 0) {
+        await doc.ref.update({ status: 'Vencido' });
+        contadores.expirados++;
+        orcamento.status = 'Vencido';
+      }
+      if (orcamento.status === 'Vencido') {
+        // Avisa a transicao para Vencido (e tenta de novo por ate 7 dias se faltar token).
+        if (diff <= 0 && diff >= -7 * DIA) {
+          if (await avisar(doc, orcamento, 'notificacaoVencidoEnviada', 'Orçamento vencido', `O orçamento #${numero} (${cliente}), de ${valor}, venceu.`)) contadores.vencidos++;
         }
-        
-        // Marca que a notificação foi enviada para não repetir
-        await doc.ref.update({ notificacaoVencimentoEnviada: true });
+      } else if (diff > 48 * HORA && diff <= 72 * HORA) {
+        if (await avisar(doc, orcamento, 'notificacaoVence3DiasEnviada', 'Orçamento vence em 3 dias', `O orçamento #${numero} (${cliente}), de ${valor}, vence em 3 dias.`)) contadores.venceEm3Dias++;
+      } else if (diff > 0 && diff <= 24 * HORA) {
+        if (await avisar(doc, orcamento, 'notificacaoVencimentoEnviada', 'Orçamento prestes a vencer!', `O orçamento #${numero} para ${cliente} vence em menos de 24 horas.`)) contadores.prestesAVencer++;
       }
     }
-
-    const message = `Verificação concluída. ${notificationsSent} notificações enviadas.`;
-    console.log(message);
-    return NextResponse.json({ success: true, message });
-
+    return NextResponse.json({ success: true, ...contadores });
   } catch (error) {
-    console.error('Erro ao verificar orçamentos:', error);
-    return NextResponse.json({ success: false, message: 'Erro interno do servidor' }, { status: 500 });
+    console.error('Erro ao verificar vencimentos:', error);
+    return NextResponse.json({ success: false, message: 'Erro interno.' }, { status: 500 });
   }
 }

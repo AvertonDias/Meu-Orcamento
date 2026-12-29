@@ -82,6 +82,9 @@ export interface Orcamento {
   dataConclusao: string | null;
   dataPagamento?: string | null; // Data do último pagamento recebido
   notificacaoVencimentoEnviada?: boolean;
+  notificacaoVence3DiasEnviada?: boolean;
+  notificacaoVencidoEnviada?: boolean;
+  notificacaoSaldoEnviada?: boolean;
 }
 
 // Helper para garantir que o ID exista
