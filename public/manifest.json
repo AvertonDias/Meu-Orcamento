@@ -11,7 +11,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#ffffff",
+  "background_color": "#317CAB",
   "theme_color": "#64B5F6",
   "lang": "pt-BR", "prefer_related_applications": false, "related_applications": [{"platform": "play", "id": "com.meuorcamento.app"}],
   "icons": [

@@ -1,16 +1,20 @@
 import pathlib,subprocess,sys
 root=pathlib.Path("android/app/src/main")
-# Icone real em todos os tamanhos (legacy + adaptive foreground)
+# Icone: legacy full-bleed azul + foreground adaptativo a 72% sobre fundo azul ate as bordas, sem borda branca
 sizes={"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
 fg={"mdpi":108,"hdpi":162,"xhdpi":216,"xxhdpi":324,"xxxhdpi":432}
 src="resources/icon.png"
 for d,px in sizes.items():
     out=root/"res"/("mipmap-"+d); out.mkdir(parents=True,exist_ok=True)
     for name in ["ic_launcher.png","ic_launcher_round.png"]:
-        subprocess.check_call(["convert",src,"-resize",str(px)+"x"+str(px)+"!",str(out/name)])
-    f=fg[d]; inner=int(f*0.55)
+        subprocess.check_call(["convert","-size",str(px)+"x"+str(px),"xc:#317CAB","(",src,"-resize",str(px)+"x"+str(px)+"!",")","-composite",str(out/name)])
+    f=fg[d]; inner=int(f*0.72)
     subprocess.check_call(["convert",src,"-resize",str(inner)+"x"+str(inner)+"!","-gravity","center","-background","none","-extent",str(f)+"x"+str(f),str(out/"ic_launcher_foreground.png")])
 print("icones ok")
+# fundo do icone adaptativo: azul do app (media do azul da arte) em toda a area
+bg=root/"res/values"; bg.mkdir(parents=True,exist_ok=True)
+(bg/"ic_launcher_background.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#317CAB</color>\n</resources>\n')
+print("fundo adaptativo #317CAB")
 # AndroidManifest: POST_NOTIFICATIONS + canal padrao FCM
 mp=root/"AndroidManifest.xml"; m=mp.read_text()
 if "POST_NOTIFICATIONS" not in m:
