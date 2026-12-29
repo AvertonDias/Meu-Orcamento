@@ -75,7 +75,7 @@ export default function RootLayout({
         </UnifiedThemeProvider>
         <FirebaseAuthHandler />
         <ApkUpdateBanner />
-        <ApkInstalledNotice />
+        <script dangerouslySetInnerHTML={{ __html: "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwaInstallPrompt=e;});" }} /><ApkInstalledNotice />
         <PwaRegistry />
       </body>
     </html>
